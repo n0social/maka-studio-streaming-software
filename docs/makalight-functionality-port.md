@@ -183,8 +183,13 @@ Electron channel names: `src/main/index.ts`. Wails binds PascalCase Go methods i
 | # | Item | Symptom / risk | Electron ref | Go / renderer |
 | --- | --- | --- | --- | --- |
 | 1 | **Relay field validation (Sky laptop)** | Chip not Ready; go-live fails | `relay.ts` cleanup/restart | `cleanup_windows.go`, `live_retry.go` |
+<<<<<<< HEAD
 | 2 | **Window/game audio matrix** | Silent game/desktop meters | `window-audio:*` | `internal/audio`, [windows test matrix](./makalight-window-audio-windows-test-matrix.md) — automated Go/stage tests green; **W1–W12** hardware sign-off |
 | 3 | **Readme-hero program frame** | Empty/cream program monitor | renderer compositor | capture + scene layout |
+=======
+| 2 | **Window/game audio matrix** | Silent game/desktop meters | `window-audio:*` | `internal/audio` |
+| 3 | **Readme-hero program frame** | Empty/cream program monitor | renderer compositor | capture + scene layout (stream-info meta editable in sidebar) |
+>>>>>>> origin/cursor/makalight-stream-info-c0c7
 | 4 | **Overlay browser capture** | Search-tab overlay never starts | `browser:*` | stubs (intentional N/A) |
 | 5 | **Virtual camera device output** | No system “Maka” cam | `virtual-camera.ts` | `vcam:*` stubs |
 | 6 | **Phone pair WebRTC** | No LAN camera | `phone-pair:*` | stubs |
@@ -220,9 +225,13 @@ Electron channel names: `src/main/index.ts`. Wails binds PascalCase Go methods i
 | `activeScene` + `customScenes` hydrate on launch | Restores last selected built-in or custom scene instead of defaulting to Gameplay on every relaunch (Electron + MakaLight). |
 | `GetAddonSettings` / `SetAddonSettings` persisted | Custom / backup RTMP for failover — was stub; go-live deps relied on empty addon state. |
 | `OpenVcamOutput` returns `{ devicePath: null }` | Matches preload contract; preview compositor path works. |
+<<<<<<< HEAD
 | Wails systray + `beforeClose` hide while live | Ports Electron `maybeMinimizeToTray` / tray menu (`src/main/tray.ts`). |
 | Stream info sidebar inputs | Title/category persist via `SetSettings` (sanitized in Go); hero strings are placeholders, not stored values. |
 | Go `BuildConfigFromSettings` → relay `POST /config` | Main process mirrors `buildRelayConfigRequest`: encode profile, audio bitrates, `videoEncoderPreference`, and `gpuPreference` on relay ready + encode-related `settings:set`. |
+=======
+| Stream info sidebar inputs | Title/category persist via `SetSettings` (sanitized in Go); hero strings are placeholders, not stored values. |
+>>>>>>> origin/cursor/makalight-stream-info-c0c7
 
 ---
 
