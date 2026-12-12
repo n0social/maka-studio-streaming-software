@@ -1,4 +1,4 @@
-import { type CustomScene, isCustomSceneId } from './custom-scenes.ts'
+import { type CustomScene, isCustomSceneId } from './custom-scenes'
 
 export const DEFAULT_ACTIVE_SCENE = 'gaming-cam'
 
