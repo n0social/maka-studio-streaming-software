@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const doc = readFileSync(join(root, 'docs/makalight-functionality-port.md'), 'utf8')
+<<<<<<< HEAD
 
 assert.match(doc, /v2\.8\.3/)
 assert.match(doc, /0\.1\.6/)
@@ -30,3 +31,11 @@ assert.match(
 )
 
 console.log('makalight-functionality-port.test.mjs ok')
+=======
+assert.match(doc, /Active scene on relaunch/)
+const appTs = readFileSync(join(root, 'src/renderer/app.ts'), 'utf8')
+assert.match(appTs, /coerceActiveScene\(s\.activeScene, customScenes\)/)
+assert.match(appTs, /setSettings\(\{ activeScene: sceneTemplate \}\)/)
+assert.match(readFileSync(join(root, 'src/main/settings-store.ts'), 'utf8'), /activeScene: DEFAULT_ACTIVE_SCENE/)
+console.log('makalight-functionality-port.test.mjs ok')
+>>>>>>> origin/cursor/makalight-scene-persist-c0c7

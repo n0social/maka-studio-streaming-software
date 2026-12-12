@@ -163,6 +163,26 @@ function coerceCustomScenes(raw) {
   }
   return out;
 }
+const DEFAULT_ACTIVE_SCENE = "gaming-cam";
+const BUILTIN_SCENE_IDS = /* @__PURE__ */ new Set([
+  "gaming-cam",
+  "desk-only",
+  "browse-showcase",
+  "starting-soon",
+  "intermission",
+  "ending"
+]);
+function isKnownSceneId(id, customScenes2) {
+  if (BUILTIN_SCENE_IDS.has(id)) return true;
+  if (isCustomSceneId(id) && customScenes2.some((s) => s.id === id)) return true;
+  return false;
+}
+function coerceActiveScene(raw, customScenes2) {
+  if (typeof raw !== "string") return DEFAULT_ACTIVE_SCENE;
+  const id = raw.trim();
+  if (!id || !isKnownSceneId(id, customScenes2)) return DEFAULT_ACTIVE_SCENE;
+  return id;
+}
 const INTERMISSION_TIMER_MINUTES = [5, 15, 30];
 function isIntermissionMinutes(value) {
   return INTERMISSION_TIMER_MINUTES.includes(value);
@@ -3775,7 +3795,7 @@ const layerEnabled = {
   notifications: false
 };
 let activeChatSourceId = "off";
-let activeSceneTemplateId = "gaming-cam";
+let activeSceneTemplateId = DEFAULT_ACTIVE_SCENE;
 const sceneImagePaths = {};
 const sceneImageDataUrlCache = /* @__PURE__ */ new Map();
 let sceneImageMenuTargetId = null;
@@ -6793,9 +6813,7 @@ void window.maka.getSettings().then((s) => {
   }
   renderCustomSceneRows();
   syncAddSceneButtons();
-  syncSceneImagePanel();
-  syncSceneProgramPresentation();
-  refreshProgramPreviewLayout();
+  void selectScene(coerceActiveScene(s.activeScene, customScenes), { persist: false });
   if (s.preferredMicDeviceId) {
     micSelect.dataset.preferredMic = s.preferredMicDeviceId;
   }
@@ -7227,7 +7245,7 @@ async function chooseSceneImage(sceneId) {
   sceneImageDataUrlCache.set(picked.path, picked.dataUrl);
   await persistSceneImage(sceneId, picked.path);
 }
-async function selectScene(sceneTemplate) {
+async function selectScene(sceneTemplate, opts) {
   activeSceneTemplateId = sceneTemplate;
   highlightSceneSelection(sceneTemplate);
   syncOverlaySourceRow();
@@ -7244,6 +7262,9 @@ async function selectScene(sceneTemplate) {
   syncLayerTracks();
   syncSceneProgramPresentation();
   refreshProgramPreviewLayout();
+  if (opts?.persist !== false) {
+    void window.maka.setSettings({ activeScene: sceneTemplate });
+  }
   if (isSessionLive()) {
     await pushSceneLayout().catch(() => void 0);
   }
@@ -7959,14 +7980,27 @@ function formatStreamDuration(ms) {
   }
   return `${m}:${String(s).padStart(2, "0")}`;
 }
+function readStreamMetaFromSidebarInputs() {
+  relayStudioSettings = {
+    ...relayStudioSettings,
+    streamTitle: sanitizeStreamTitle(streamTitleText.value),
+    streamCategory: sanitizeStreamCategory(streamCategoryText.value)
+  };
+}
 function syncStreamInfoFields() {
   const titleField = readmeHeroStreamTitle(relayStudioSettings.streamTitle);
   const categoryField = readmeHeroStreamCategory(relayStudioSettings.streamCategory);
-  streamTitleText.textContent = titleField.text;
+  if (document.activeElement !== streamTitleText) {
+    streamTitleText.value = relayStudioSettings.streamTitle;
+  }
+  if (document.activeElement !== streamCategoryText) {
+    streamCategoryText.value = relayStudioSettings.streamCategory;
+  }
+  streamTitleText.placeholder = README_HERO_STREAM_INFO.title;
+  streamCategoryText.placeholder = README_HERO_STREAM_INFO.category;
   streamTitleText.dataset.placeholder = titleField.placeholder ? "1" : "0";
-  streamCategoryText.textContent = categoryField.text;
   streamCategoryText.dataset.placeholder = categoryField.placeholder ? "1" : "0";
-  const game = categoryField.text;
+  const game = categoryField.placeholder ? README_HERO_STREAM_INFO.category : categoryField.text;
   const image = gameArtByName.get(game.toLowerCase()) ?? (categoryField.placeholder ? README_HERO_STREAM_INFO.thumbImage : "");
   if (image) {
     if (streamThumbImg.getAttribute("src") !== image) streamThumbImg.src = image;
@@ -7979,6 +8013,55 @@ function syncStreamInfoFields() {
     streamThumbImg.alt = "";
     streamThumb.dataset.placeholder = "0";
   }
+}
+let streamInfoPersistTimer = null;
+function scheduleStreamInfoPersist() {
+  readStreamMetaFromSidebarInputs();
+  syncStreamInfoFields();
+  if (streamInfoPersistTimer) clearTimeout(streamInfoPersistTimer);
+  streamInfoPersistTimer = setTimeout(() => {
+    streamInfoPersistTimer = null;
+    void commitStreamInfoEdits();
+  }, 350);
+}
+async function commitStreamInfoEdits() {
+  readStreamMetaFromSidebarInputs();
+  syncStreamInfoFields();
+  await window.maka.setSettings({
+    streamTitle: relayStudioSettings.streamTitle,
+    streamCategory: relayStudioSettings.streamCategory,
+    streamDescription: relayStudioSettings.streamDescription,
+    streamChannel,
+    streamTwitchChatLink,
+    streamYoutubeChatLink,
+    streamIncludeChat
+  });
+  await repostRelayConfigIfLive();
+  if (sessionLiveIntent || isSessionLive()) {
+    try {
+      await window.maka.publishPlatformMetadata();
+    } catch {
+    }
+  }
+}
+function bindStreamInfoEditors() {
+  const onEdit = () => scheduleStreamInfoPersist();
+  streamTitleText.addEventListener("input", onEdit);
+  streamCategoryText.addEventListener("input", onEdit);
+  streamTitleText.addEventListener("change", () => {
+    if (streamInfoPersistTimer) {
+      clearTimeout(streamInfoPersistTimer);
+      streamInfoPersistTimer = null;
+    }
+    void commitStreamInfoEdits();
+  });
+  streamCategoryText.addEventListener("change", () => {
+    if (streamInfoPersistTimer) {
+      clearTimeout(streamInfoPersistTimer);
+      streamInfoPersistTimer = null;
+    }
+    void commitStreamInfoEdits();
+  });
 }
 async function loadGameArt() {
   try {
@@ -8005,6 +8088,7 @@ function applyRelayStudioSettingsFromAppSettings(s) {
   syncPlatformAlerts();
 }
 async function persistStreamMetaFromInputs() {
+  readStreamMetaFromSidebarInputs();
   await window.maka.setSettings({
     streamTitle: relayStudioSettings.streamTitle,
     streamCategory: relayStudioSettings.streamCategory,
@@ -8259,6 +8343,7 @@ setInterval(() => {
   updateProgramStats(lastRelaySnapshot);
 }, 500);
 void loadGameArt();
+bindStreamInfoEditors();
 highlightSceneSelection(activeSceneTemplateId);
 syncChatSourceRow();
 syncSceneProgramPresentation();
