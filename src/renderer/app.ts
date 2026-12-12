@@ -6,6 +6,11 @@ import type {
   MakaBridge,
 } from '../preload/index'
 import type { RelaySnapshot } from '../shared/relay-snapshot'
+import {
+  formatVerifyReport,
+  relayErrorPlain,
+  relayFailureUserMessage,
+} from '../shared/relay-verify'
 import type { RelayPlatformStatus, StreamProfile, SceneLayout, RelayHealth } from '../shared/maka'
 import {
   ENCODE_PROFILE_ORDER,
@@ -404,11 +409,6 @@ const lifecycleCopy: Record<RelaySnapshot['lifecycle'], string> = {
   ready: 'Relay ready',
   live: 'LIVE',
   error: 'Relay error',
-}
-
-function relayErrorPlain(error: RelaySnapshot['error']): string {
-  if (error == null || error === '') return ''
-  return typeof error === 'string' ? error : String(error)
 }
 
 function relayChipLabel(snapshot: RelaySnapshot): string {
@@ -1300,7 +1300,7 @@ function renderRelay(snapshot: RelaySnapshot): void {
       : `${label} — could not restore the stream after ${MAX_LIVE_RETRY_ATTEMPTS} attempts.`
   } else if (relayErrorPlain(snapshot.error) && !(live && liveReconnecting)) {
     relayError.hidden = false
-    relayError.textContent = relayErrorPlain(snapshot.error)
+    relayError.textContent = relayFailureUserMessage(snapshot.error)
   } else if (!liveRecoveryExhausted) {
     relayError.hidden = true
     relayError.textContent = ''
@@ -1798,9 +1798,10 @@ async function ensureRelayReadyForLive(): Promise<RelaySnapshot> {
     { timeoutMs: 45_000 },
   )
   if (!snapshot.health) {
+    const report = await window.maka.verifySystem()
     throw new Error(
-      snapshot.error ??
-        'MAKArelay did not respond. Open Settings or restart the app, then confirm the relay chip shows Ready.',
+      relayFailureUserMessage(snapshot.error, { verify: report }) ||
+        'Local relay did not respond on 127.0.0.1:38473 — wait for Ready on the relay chip or run Verify in Diagnostics.',
     )
   }
   return snapshot
@@ -1814,9 +1815,10 @@ async function snapshotWithReachableRelay(): Promise<RelaySnapshot> {
     snapshot = await ensureRelayReadyForLive()
   }
   if (!snapshot.health || !(await pingRelayHealth())) {
+    const report = await window.maka.verifySystem()
     throw new Error(
-      snapshot.error ??
-        'MAKArelay is not reachable at 127.0.0.1:38473. Wait for Ready on the relay chip or press Start relay.',
+      relayFailureUserMessage(snapshot.error, { verify: report }) ||
+        'Local relay is not reachable at 127.0.0.1:38473 — wait for Ready or press Start relay.',
     )
   }
   return snapshot
@@ -3924,13 +3926,17 @@ async function runVerification(): Promise<void> {
   diagDrawer.hidden = false
   diagDrawer.textContent = 'Running verification…'
   const report = await window.maka.verifySystem()
-  const lines = report.checks.map((c) => `${c.ok ? 'OK ' : 'FAIL'}  ${c.name} — ${c.detail}`)
-  lines.unshift(report.ok ? 'Verification PASSED' : 'Verification FAILED')
-  lines.push('', 'Recent diagnostics:', formatDiag(report.diagnostics))
-  diagDrawer.textContent = lines.join('\n')
+  const block = formatVerifyReport(report)
+  diagDrawer.textContent = `${block}\n\nRecent diagnostics:\n${formatDiag(report.diagnostics)}`
   diagDrawer.dataset.fail = report.ok ? '0' : '1'
   if (!report.ok) {
-    setDestError('System verification failed — see Diagnostics.')
+    const summary =
+      report.summary?.trim() ||
+      report.checks.find((c) => !c.ok && c.hint)?.hint?.trim() ||
+      'System verification failed — see Diagnostics.'
+    setDestError(summary)
+  } else {
+    setDestError(null)
   }
 }
 

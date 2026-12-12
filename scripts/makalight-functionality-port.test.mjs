@@ -18,11 +18,16 @@ assert.match(doc, /SaveRecording/)
 assert.match(doc, /ListCaptureSources/)
 assert.match(doc, /makalight-window-audio-windows-test-matrix/)
 assert.match(doc, /Active scene on relaunch/)
+assert.match(doc, /BuildConfigFromSettings/)
 
 const appTs = readFileSync(join(root, 'src/renderer/app.ts'), 'utf8')
 assert.match(appTs, /isMakaLightShell\(\)\) return/)
 assert.match(appTs, /coerceActiveScene\(s\.activeScene, customScenes\)/)
 assert.match(appTs, /setSettings\(\{ activeScene: sceneTemplate \}\)/)
+assert.match(appTs, /bindStreamInfoEditors/)
+
+const appHtml = readFileSync(join(root, 'src/renderer/app.html'), 'utf8')
+assert.match(appHtml, /stream-title-input/)
 
 const onboardingCss = readFileSync(join(root, 'src/renderer/onboarding.css'), 'utf8')
 assert.match(onboardingCss, /\.onboarding[\s\S]*pointer-events:\s*none/)
@@ -33,5 +38,15 @@ assert.match(
 )
 
 assert.match(readFileSync(join(root, 'src/main/settings-store.ts'), 'utf8'), /activeScene: DEFAULT_ACTIVE_SCENE/)
+assert.match(readFileSync(join(root, 'desktop-wails/app_tray.go'), 'utf8'), /maybeMinimizeToTrayOnClose/)
+
+assert.match(
+  readFileSync(join(root, 'desktop-wails/internal/relay/config.go'), 'utf8'),
+  /BuildConfigFromSettings/,
+)
+assert.match(
+  readFileSync(join(root, 'desktop-wails/app_relay_config.go'), 'utf8'),
+  /syncRelayConfigFromSettings/,
+)
 
 console.log('makalight-functionality-port.test.mjs ok')

@@ -88,7 +88,7 @@ Related: [makalight-port-status.md](./makalight-port-status.md), [makalight-ipc-
 | Control | DOM / handler | Light status | Electron IPC | Go method | Pri |
 | --- | --- | --- | --- | --- | --- |
 | Program video / cam / cards | `#program-*` | **Renderer-only** | — | — | P0 |
-| Encode profile | `#program-quality-select` | **Renderer-only** + relay config | `settings:set`, relay `/config` | `SetSettings` | P0 |
+| Encode profile | `#program-quality-select` | **Working** (renderer + Go `/config` sync) | `settings:set`, relay `/config` | `SetSettings`, `BuildConfigFromSettings` | P0 |
 | Dropped / FPS / latency / Mbps | `#stat-*` | **Renderer-only** (relay + WHIP) | `relay:update` | `GetRelay` | P0 |
 | Platform chips | `#plat-twitch`, `#plat-youtube` | **Renderer-only** | `settings:set` | `SetSettings` | P0 |
 | Recording stat | `#stat-recording` | **Renderer-only** | — | — | P0 |
@@ -105,7 +105,7 @@ Related: [makalight-port-status.md](./makalight-port-status.md), [makalight-ipc-
 | **Start Recording** | `#btn-start-recording` | **Working** | `recording:save` | `SaveRecording` | P0 |
 | Recording folder (settings) | `#btn-pick-recording-folder` | **Working** | `recording:pick-folder` | `PickRecordingFolder` | P0 |
 | **Virtual camera** | `#btn-start-vcam` | **Partial** (preview compositor) | `vcam:output-open` | `OpenVcamOutput` (no driver) | P1 |
-| Stream info panel | `#stream-info` | **Partial** (hero placeholders) | `platform:*` when live | `GetPlatformViewers` | P0 |
+| Stream info panel | `#stream-info`, `#stream-title-text`, `#stream-category-text` | **Working** (editable title/category → `settings.json`; relay `/config` + `PublishPlatformMetadata` when live) | `settings:set`, `platform:*` | `SetSettings`, `GetPlatformViewers`, `PublishPlatformMetadata` | P0 |
 
 ---
 
@@ -126,12 +126,13 @@ Related: [makalight-port-status.md](./makalight-port-status.md), [makalight-ipc-
 
 | Tab / control | Storage keys | Light status | Electron IPC | Go method | Pri |
 | --- | --- | --- | --- | --- | --- |
-| General: tray / lab / updates | `minimizeToTrayWhileLive`, … | **Partial** (tray stub) | `settings:*`, `app:update-*` | `GetSettings`, updater | P1 |
-| Streaming: encode / adaptive | `bitrateProfile`, `adaptiveEncode` | **Working** | `settings:set` + relay | `SetSettings` | P0 |
+| General: tray / lab / updates | `minimizeToTrayWhileLive`, … | **Partial** (Windows systray; `getlantern/systray`) | `settings:*`, `app:update-*` | `GetSettings`, `app_tray.go` | P1 |
+| Streaming: encode / adaptive | `bitrateProfile`, `adaptiveEncode` | **Working** | `settings:set` + relay | `SetSettings` → `POST /config` | P0 |
+| Streaming: title / category | `streamTitle`, `streamCategory`, `streamDescription` | **Working** (sidebar + go-live wizard; hero copy as empty-state placeholders only) | `settings:set` | `SetSettings` (`internal/settings/sanitize.go`) | P0 |
 | Backup RTMP | `backupRtmpUrl/Key` + addon | **Working** (this port) | `addons:set-settings` | `SetAddonSettings` | P0 |
 | Platform tokens | `twitchUserToken`, … | **Working** (persist) | `settings:set` | `SetSettings` | P1 |
 | QoS export | `#btn-export-qos` | **Working** | `qos:export` | `ExportQosBundle` | P1 |
-| GPU list | `#set-gpu-pref` | **Working** | `system:list-gpu-options` | `ListGpuOptions` | P1 |
+| GPU / video encoder | `#set-gpu-pref`, `#set-video-encoder` | **Working** | `settings:set` + relay | `BuildConfigFromSettings`, `ListGpuOptions` | P0 |
 | Recording folder | `#set-recording-folder` | **Working** | `recording:pick-folder` | `PickRecordingFolder` | P0 |
 | Replay setup / tour | `#btn-replay-*` | **Working** | `settings`, `verifySystem` | `VerifySystem` | P1 |
 
@@ -162,7 +163,7 @@ Full field matrix: [studio-settings-inventory.md](./studio-settings-inventory.md
 | Diagnostics + QoS + verify | 6 | `app_diagnostics.go`, `app_relay.go` | P0 |
 | Platform metadata | 2 | `app_platform.go` | P1 |
 | Updates | 4 | `app_update.go` | P1 |
-| Lifecycle | 1 | `app_lifecycle.go` (`AckPrepareQuit`) | P1 |
+| Lifecycle + tray | 2 | `app_lifecycle.go`, `app_tray.go` (`AckPrepareQuit`, systray) | P1 |
 | GPU options | 1 | `app_gpu.go` | P1 |
 | **Addon settings (custom RTMP)** | 2 | `app_addon_settings.go` (this port) | **P0** |
 | Browser / tabs / browse capture | ~15 | `app_stubs.go` | N/A |
@@ -182,6 +183,7 @@ Electron channel names: `src/main/index.ts`. Wails binds PascalCase Go methods i
 | # | Item | Symptom / risk | Electron ref | Go / renderer |
 | --- | --- | --- | --- | --- |
 | 1 | **Relay field validation (Sky laptop)** | Chip not Ready; go-live fails | `relay.ts` cleanup/restart | `cleanup_windows.go`, `live_retry.go` |
+<<<<<<< HEAD
 | 2 | **Window/game audio matrix** | Silent game/desktop meters | `window-audio:*` | `internal/audio`, [windows test matrix](./makalight-window-audio-windows-test-matrix.md) — automated Go/stage tests green; **W1–W12** hardware sign-off |
 | 3 | **Readme-hero program + stream-info** | Empty/cream program; placeholder meta | renderer compositor | `readme-hero-parity.ts` |
 | 4 | **Overlay browser capture** | Search-tab overlay never starts | `browser:*` | stubs (intentional N/A) |
@@ -190,12 +192,22 @@ Electron channel names: `src/main/index.ts`. Wails binds PascalCase Go methods i
 | 7 | **Virtual camera device output** | No system “Maka” cam | `virtual-camera.ts` | `vcam:*` stubs |
 | 8 | **Phone pair WebRTC** | No LAN camera | `phone-pair:*` | stubs |
 | 9 | **Addon host + marketplace** | No installable addons | `addon-host` | stubs (UI hidden) |
+=======
+| 2 | **Window/game audio matrix** | Silent game/desktop meters | `window-audio:*` | `internal/audio` |
+| 3 | **Readme-hero program frame** | Empty/cream program monitor | renderer compositor | capture + scene layout (stream-info meta editable in sidebar) |
+| 4 | **Overlay browser capture** | Search-tab overlay never starts | `browser:*` | stubs (intentional N/A) |
+| 5 | **Active scene persistence** | Resets to Gameplay on launch | settings | add `activeSceneTemplateId` |
+| 6 | **Virtual camera device output** | No system “Maka” cam | `virtual-camera.ts` | `vcam:*` stubs |
+| 7 | **Phone pair WebRTC** | No LAN camera | `phone-pair:*` | stubs |
+| 8 | **Addon host + marketplace** | No installable addons | `addon-host` | stubs (UI hidden) |
+>>>>>>> origin/cursor/makalight-relay-config-c0c7
 
 ### P1
 
 | Item | Notes |
 | --- | --- |
 | Cooperative quit | PR #94 — `AckPrepareQuit` |
+| Minimize-to-tray while live | `app_tray.go` + `internal/tray` (Windows); close while `lifecycle=live` hides window |
 | Dist CI / full `frontend/dist` in releases | `verify:makalight-dist` |
 | Top bar / hero chrome | Ongoing parity slices |
 | Twitch IRC / alert feed | Renderer-only |
@@ -220,6 +232,9 @@ Electron channel names: `src/main/index.ts`. Wails binds PascalCase Go methods i
 | `activeScene` + `customScenes` hydrate on launch | Restores last selected built-in or custom scene instead of defaulting to Gameplay on every relaunch (Electron + MakaLight). |
 | `GetAddonSettings` / `SetAddonSettings` persisted | Custom / backup RTMP for failover — was stub; go-live deps relied on empty addon state. |
 | `OpenVcamOutput` returns `{ devicePath: null }` | Matches preload contract; preview compositor path works. |
+| Wails systray + `beforeClose` hide while live | Ports Electron `maybeMinimizeToTray` / tray menu (`src/main/tray.ts`). |
+| Stream info sidebar inputs | Title/category persist via `SetSettings` (sanitized in Go); hero strings are placeholders, not stored values. |
+| Go `BuildConfigFromSettings` → relay `POST /config` | Main process mirrors `buildRelayConfigRequest`: encode profile, audio bitrates, `videoEncoderPreference`, and `gpuPreference` on relay ready + encode-related `settings:set`. |
 
 ---
 
