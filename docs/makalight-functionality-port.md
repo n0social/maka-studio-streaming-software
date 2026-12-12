@@ -113,19 +113,11 @@ Related: [makalight-port-status.md](./makalight-port-status.md), [makalight-ipc-
 
 | Control | DOM / handler | Light status | Electron IPC | Go method | Pri |
 | --- | --- | --- | --- | --- | --- |
-<<<<<<< HEAD
 | Desktop loopback | `#audio-desktop`, meters | **Partial** (Windows WASAPI) | `window-audio:*` + renderer loopback | `StartWindowAudio`, `onWindowAudioPcm` | P0 |
 | Game-linked audio | `#audio-game` | **Partial** (handshake + worker hardened; hardware matrix) | same | same | P0 |
 | Mic meter | `#mic-meter` | **Renderer-only** | — | — | P0 |
 | Desktop output picker | `#btn-desktop-audio-settings` | **Partial** | settings | `SetSettings` | P1 |
 | Game refresh gear | `#btn-game-audio-settings` | **Partial** (re-bind; matrix W4) | `window-audio:start` | `StartWindowAudio` | P0 |
-=======
-| Desktop loopback | `#audio-desktop`, meters | **Partial** (Windows WASAPI) | `window-audio:*` | `StartWindowAudio`, `onWindowAudioPcm` | P0 |
-| Game-linked audio | `#audio-game` | **Partial** | same | same | P0 |
-| Mic meter | `#mic-meter` | **Renderer-only** | — | — | P0 |
-| Desktop output picker | `#btn-desktop-audio-settings` | **Partial** | settings | `SetSettings` | P1 |
-| Game refresh gear | `#btn-game-audio-settings` | **Partial** | `window-audio:start` | `StartWindowAudio` | P0 |
->>>>>>> origin/cursor/makalight-scene-persist-c0c7
 | Mute channel names | label click handlers | **Renderer-only** | WHIP `replaceTrack` | — | P0 |
 
 ---
@@ -190,18 +182,7 @@ Electron channel names: `src/main/index.ts`. Wails binds PascalCase Go methods i
 | # | Item | Symptom / risk | Electron ref | Go / renderer |
 | --- | --- | --- | --- | --- |
 | 1 | **Relay field validation (Sky laptop)** | Chip not Ready; go-live fails | `relay.ts` cleanup/restart | `cleanup_windows.go`, `live_retry.go` |
-<<<<<<< HEAD
 | 2 | **Window/game audio matrix** | Silent game/desktop meters | `window-audio:*` | `internal/audio`, [windows test matrix](./makalight-window-audio-windows-test-matrix.md) — automated Go/stage tests green; **W1–W12** hardware sign-off |
-| 3 | **Readme-hero program + stream-info** | Empty/cream program; placeholder meta | renderer compositor | `readme-hero-parity.ts` |
-| 4 | **Overlay browser capture** | Search-tab overlay never starts | `browser:*` | stubs (intentional N/A) |
-| 5 | **Active scene persistence** | Resets to Gameplay on launch | settings | add `activeSceneTemplateId` |
-| 6 | **Relay honors encode/GPU fields** | Settings ignored on `/config` | relay POST | newer relay binary |
-| 7 | **Minimize-to-tray while live** | No tray icon | Electron tray | not ported |
-| 8 | **Virtual camera device output** | No system “Maka” cam | `virtual-camera.ts` | `vcam:*` stubs |
-| 9 | **Phone pair WebRTC** | No LAN camera | `phone-pair:*` | stubs |
-| 10 | **Addon host + marketplace** | No installable addons | `addon-host` | stubs (UI hidden) |
-=======
-| 2 | **Window/game audio matrix** | Silent game/desktop meters | `window-audio:*` | `internal/audio` |
 | 3 | **Readme-hero program + stream-info** | Empty/cream program; placeholder meta | renderer compositor | `readme-hero-parity.ts` |
 | 4 | **Overlay browser capture** | Search-tab overlay never starts | `browser:*` | stubs (intentional N/A) |
 | 5 | **Relay honors encode/GPU fields** | Settings ignored on `/config` | relay POST | newer relay binary |
@@ -209,7 +190,6 @@ Electron channel names: `src/main/index.ts`. Wails binds PascalCase Go methods i
 | 7 | **Virtual camera device output** | No system “Maka” cam | `virtual-camera.ts` | `vcam:*` stubs |
 | 8 | **Phone pair WebRTC** | No LAN camera | `phone-pair:*` | stubs |
 | 9 | **Addon host + marketplace** | No installable addons | `addon-host` | stubs (UI hidden) |
->>>>>>> origin/cursor/makalight-scene-persist-c0c7
 
 ### P1
 
@@ -233,17 +213,11 @@ Electron channel names: `src/main/index.ts`. Wails binds PascalCase Go methods i
 
 | Fix | Why |
 | --- | --- |
-<<<<<<< HEAD
 | WASAPI worker hardening | stdout backpressure / `EPIPE`, stderr READY handshake, worker reap on stop/timeout — [step-2 audio](./makalight-debug-step-2-audio.md), [Windows matrix](./makalight-window-audio-windows-test-matrix.md). |
 | Onboarding overlay `pointer-events: none` | Full-screen tour captured clicks; spotlight targets (scenes, Go Live) felt dead. |
 | MakaLight skips auto onboarding on studio entry | Light skips intro; auto-tour blocked the whole UI for new profiles. |
 | Null-safe scene menu listeners | Partial HTML / early bundles must not throw before recording/go-live handlers register. |
-=======
-| Onboarding overlay `pointer-events: none` | Full-screen tour captured clicks; spotlight targets (scenes, Go Live) felt dead. |
-| MakaLight skips auto onboarding on studio entry | Light skips intro; auto-tour blocked the whole UI for new profiles. |
-| Null-safe scene menu listeners | Partial HTML / early bundles must not throw before recording/go-live handlers register. |
 | `activeScene` + `customScenes` hydrate on launch | Restores last selected built-in or custom scene instead of defaulting to Gameplay on every relaunch (Electron + MakaLight). |
->>>>>>> origin/cursor/makalight-scene-persist-c0c7
 | `GetAddonSettings` / `SetAddonSettings` persisted | Custom / backup RTMP for failover — was stub; go-live deps relied on empty addon state. |
 | `OpenVcamOutput` returns `{ devicePath: null }` | Matches preload contract; preview compositor path works. |
 
