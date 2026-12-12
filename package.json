@@ -96,8 +96,7 @@
     "test:relay-verify": "node --experimental-strip-types scripts/relay-verify.test.mjs",
     "verify:site-seo": "node scripts/verify-site-seo.mjs",
     "test:studio-ui": "node scripts/studio-wiring-ui.mjs",
-    "dev:studio": "electron-vite dev",
-    "test:makalight-functionality-port": "node scripts/makalight-functionality-port.test.mjs"
+    "dev:studio": "electron-vite dev"
   },
   "devDependencies": {
     "@types/node": "^22.15.29",

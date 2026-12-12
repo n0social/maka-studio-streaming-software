@@ -8,7 +8,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const doc = readFileSync(join(root, 'docs/makalight-functionality-port.md'), 'utf8')
 
 assert.match(doc, /v2\.8\.3/)
-assert.match(doc, /0\.1\.6/)
+assert.match(doc, /0\.1\.7/)
 assert.match(doc, /\| P0 \|/)
 assert.match(doc, /\| P1 \|/)
 assert.match(doc, /\| P2 \|/)

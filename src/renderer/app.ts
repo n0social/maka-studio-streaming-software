@@ -5296,12 +5296,7 @@ function syncStreamInfoFields(): void {
   streamTitleText.dataset.placeholder = titleField.placeholder ? '1' : '0'
   streamCategoryText.dataset.placeholder = categoryField.placeholder ? '1' : '0'
 
-<<<<<<< HEAD
-  const game =
-    categoryField.placeholder ? README_HERO_STREAM_INFO.category : categoryField.text
-=======
   const game = categoryField.placeholder ? README_HERO_STREAM_INFO.category : categoryField.text
->>>>>>> origin/cursor/makalight-stream-info-c0c7
   const image =
     gameArtByName.get(game.toLowerCase()) ??
     (categoryField.placeholder ? README_HERO_STREAM_INFO.thumbImage : '')
