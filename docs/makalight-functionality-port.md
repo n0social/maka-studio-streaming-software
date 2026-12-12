@@ -183,24 +183,12 @@ Electron channel names: `src/main/index.ts`. Wails binds PascalCase Go methods i
 | # | Item | Symptom / risk | Electron ref | Go / renderer |
 | --- | --- | --- | --- | --- |
 | 1 | **Relay field validation (Sky laptop)** | Chip not Ready; go-live fails | `relay.ts` cleanup/restart | `cleanup_windows.go`, `live_retry.go` |
-<<<<<<< HEAD
 | 2 | **Window/game audio matrix** | Silent game/desktop meters | `window-audio:*` | `internal/audio`, [windows test matrix](./makalight-window-audio-windows-test-matrix.md) — automated Go/stage tests green; **W1–W12** hardware sign-off |
-| 3 | **Readme-hero program + stream-info** | Empty/cream program; placeholder meta | renderer compositor | `readme-hero-parity.ts` |
+| 3 | **Readme-hero program frame** | Empty/cream program monitor | renderer compositor | capture + scene layout |
 | 4 | **Overlay browser capture** | Search-tab overlay never starts | `browser:*` | stubs (intentional N/A) |
-| 5 | **Relay honors encode/GPU fields** | Settings ignored on `/config` | relay POST | newer relay binary |
-| 6 | **Minimize-to-tray while live** | No tray icon | Electron tray | not ported |
-| 7 | **Virtual camera device output** | No system “Maka” cam | `virtual-camera.ts` | `vcam:*` stubs |
-| 8 | **Phone pair WebRTC** | No LAN camera | `phone-pair:*` | stubs |
-| 9 | **Addon host + marketplace** | No installable addons | `addon-host` | stubs (UI hidden) |
-=======
-| 2 | **Window/game audio matrix** | Silent game/desktop meters | `window-audio:*` | `internal/audio` |
-| 3 | **Readme-hero program frame** | Empty/cream program monitor | renderer compositor | capture + scene layout (stream-info meta editable in sidebar) |
-| 4 | **Overlay browser capture** | Search-tab overlay never starts | `browser:*` | stubs (intentional N/A) |
-| 5 | **Active scene persistence** | Resets to Gameplay on launch | settings | add `activeSceneTemplateId` |
-| 6 | **Virtual camera device output** | No system “Maka” cam | `virtual-camera.ts` | `vcam:*` stubs |
-| 7 | **Phone pair WebRTC** | No LAN camera | `phone-pair:*` | stubs |
-| 8 | **Addon host + marketplace** | No installable addons | `addon-host` | stubs (UI hidden) |
->>>>>>> origin/cursor/makalight-relay-config-c0c7
+| 5 | **Virtual camera device output** | No system “Maka” cam | `virtual-camera.ts` | `vcam:*` stubs |
+| 6 | **Phone pair WebRTC** | No LAN camera | `phone-pair:*` | stubs |
+| 7 | **Addon host + marketplace** | No installable addons | `addon-host` | stubs (UI hidden) |
 
 ### P1
 

@@ -12,11 +12,8 @@ import (
 	"github.com/n0social/maka-streaming-software/desktop-wails/internal/diagnostics"
 	"github.com/n0social/maka-streaming-software/desktop-wails/internal/relay"
 	"github.com/n0social/maka-streaming-software/desktop-wails/internal/settings"
-<<<<<<< HEAD
 	"github.com/n0social/maka-streaming-software/desktop-wails/internal/startuplog"
-=======
 	"github.com/n0social/maka-streaming-software/desktop-wails/internal/tray"
->>>>>>> origin/cursor/makalight-relay-config-c0c7
 	"github.com/n0social/maka-streaming-software/desktop-wails/internal/updater"
 	wailsruntime "github.com/wailsapp/wails/v2/pkg/runtime"
 )

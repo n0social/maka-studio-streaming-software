@@ -17,11 +17,8 @@ import (
 
 func (a *App) startup(ctx context.Context) {
 	a.ctx = ctx
-<<<<<<< HEAD
 	startuplog.Mark("startup.begin")
-=======
 	a.wireTray()
->>>>>>> origin/cursor/makalight-relay-config-c0c7
 	a.wireAutoUpdate()
 	go a.emitRelayLoop()
 	go a.autoStartRelay()
