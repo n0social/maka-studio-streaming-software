@@ -1,5 +1,6 @@
 #!/bin/bash
-# Publish MakaLight installer mirror + download.html on the origin (legacy one-shot helper).
+# Publish download.html on the origin (legacy one-shot helper).
+# Featured installer is the GitHub asset Maka Studio v2.8.3, not a local 0.2.6 or MakaLight mirror.
 # Prefer: site/deploy-site.sh or scripts/skydav-deploy-site.sh (full site + rsync installer).
 set -euo pipefail
 
@@ -14,7 +15,7 @@ chmod 755 "${WEB_ROOT}"
 find "${WEB_ROOT}" -type d -exec chmod 755 {} \;
 find "${WEB_ROOT}" -type f -exec chmod 644 {} \;
 
-echo "Publishing MakaLight installer + download page (tag ${RELEASE_TAG})..."
+echo "Publishing download page (featured installer is GitHub Maka Studio v2.8.3; optional mirror tag ${RELEASE_TAG})..."
 mkdir -p "${WEB_ROOT}/downloads"
 if [ -f "${UPLOAD_DIR}/${INSTALLER_NAME}" ]; then
   cp "${UPLOAD_DIR}/${INSTALLER_NAME}" "${WEB_ROOT}/downloads/"
@@ -43,7 +44,7 @@ systemctl reload nginx
 
 echo "--- verify ---"
 ls -lah "${WEB_ROOT}/downloads/" || true
-grep -o 'makalight-v[^"]*' "${WEB_ROOT}/download.html" | head -3 || true
+grep -o 'releases/download/v2.8.3/Maka-Setup-2.8.3.exe' "${WEB_ROOT}/download.html" | head -3 || true
 curl -sk -o /dev/null -w "download:%{http_code}\n" https://127.0.0.1/download.html -H "Host: makalive.stream"
 curl -sk -o /dev/null -w "installer:%{http_code}\n" "https://127.0.0.1/downloads/${INSTALLER_NAME}" -H "Host: makalive.stream"
 echo DONE
