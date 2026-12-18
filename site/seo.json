@@ -51,20 +51,20 @@
     "first official working build",
     "Maka v2.8.3"
   ],
-  "globalDescription": "Maka v0.2.6.2 — first official lightweight game streaming platform for Windows. Go live from NVIDIA GeForce NOW, Xbox Cloud Gaming, Shadow PC, and Cloud Moon. Cloud streaming for streamers, PVP, and competitive gamers — local WHIP relay, less overhead than OBS.",
+  "globalDescription": "Maka Studio v2.8.3 — first official lightweight game streaming platform for Windows. Go live from NVIDIA GeForce NOW, Xbox Cloud Gaming, Shadow PC, and Cloud Moon. Cloud streaming for streamers, PVP, and competitive gamers — local WHIP relay, less overhead than OBS.",
   "globalTitle": "Maka — lightweight cloud game streaming for streamers",
   "pages": {
     "home": {
       "path": "/",
       "canonical": "https://makalive.stream/",
-      "title": "Maka — lightweight cloud game streaming for streamers | v0.2.6.2",
-      "description": "Official v0.2.6.2 build — lightweight video game streaming for cloud gamers. Stream PVP and competitive games from GeForce NOW, Xbox Cloud Gaming, Shadow PC & Cloud Moon to Twitch & YouTube."
+      "title": "Maka — lightweight cloud game streaming for streamers | v2.8.3",
+      "description": "Official Maka Studio v2.8.3 build — lightweight video game streaming for cloud gamers. Stream PVP and competitive games from GeForce NOW, Xbox Cloud Gaming, Shadow PC & Cloud Moon to Twitch & YouTube."
     },
     "download": {
       "path": "/download.html",
       "canonical": "https://makalive.stream/download.html",
-      "title": "Download Maka — cloud gaming stream software (Windows v0.2.6.2)",
-      "description": "Download Maka for Windows — first official working build for cloud streaming streamers. Lightweight capture for GeForce NOW, Xbox Cloud Gaming, Shadow PC, Cloud Moon, and PVP live streams."
+      "title": "Download Maka Studio — cloud gaming stream software (Windows v2.8.3)",
+      "description": "Download Maka Studio v2.8.3 for Windows — full Electron client for cloud streaming streamers. Lightweight capture for GeForce NOW, Xbox Cloud Gaming, Shadow PC, Cloud Moon, and PVP live streams."
     },
     "stream": {
       "path": "/stream/",

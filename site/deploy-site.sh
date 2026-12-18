@@ -71,10 +71,10 @@ curl -sk -o /dev/null -w "legacy:%{http_code}\n" "https://127.0.0.1/legacy.html"
 curl -sk -o /dev/null -w "stream:%{http_code}\n" "https://127.0.0.1/stream/" -H "Host: ${SITE_HOST}"
 curl -sk -o /dev/null -w "marketing:%{http_code}\n" "https://127.0.0.1/marketing/download-now.png" -H "Host: ${SITE_HOST}"
 curl -sk -o /dev/null -w "makalight:%{http_code}\n" "https://127.0.0.1/downloads/MakaLight-amd64-installer.exe" -H "Host: ${SITE_HOST}"
-dl_tag="$(curl -sk "https://127.0.0.1/download.html" -H "Host: ${SITE_HOST}" | grep -o 'makalight-v[0-9.]*' | head -1)"
-echo "download.html tag:${dl_tag}"
-if [[ "${dl_tag}" != "makalight-v0.1.4" ]]; then
-  echo "FAIL: download.html does not advertise makalight-v0.1.4" >&2
+dl_url="$(curl -sk "https://127.0.0.1/download.html" -H "Host: ${SITE_HOST}" | grep -o 'releases/download/v2.8.3/Maka-Setup-2.8.3.exe' | head -1)"
+echo "download.html asset:${dl_url}"
+if [[ "${dl_url}" != "releases/download/v2.8.3/Maka-Setup-2.8.3.exe" ]]; then
+  echo "FAIL: download.html does not advertise Maka Studio v2.8.3" >&2
   exit 1
 fi
 

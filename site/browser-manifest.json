@@ -1,21 +1,20 @@
-﻿{
-  "updated": "2026-11-21",
-  "downloadPath": "/downloads/MakaLight-amd64-installer.exe",
-  "githubDownload": "https://github.com/n0social/maka-streaming-software/releases/download/makalight-v0.1.4/MakaLight-amd64-installer.exe",
-  "version": "0.1.4",
-  "productName": "MakaLight",
-  "relayVersion": "0.1.1",
-  "artifact": "MakaLight-amd64-installer.exe",
+{
+  "updated": "2026-12-18",
+  "downloadPath": "/downloads/Maka-Setup-2.8.3.exe",
+  "githubDownload": "https://github.com/n0social/maka-studio-streaming-software/releases/download/v2.8.3/Maka-Setup-2.8.3.exe",
+  "version": "2.8.3",
+  "productName": "Maka Studio",
+  "artifact": "Maka-Setup-2.8.3.exe",
   "sha256": "",
-  "sizeBytes": 0,
-  "releaseTag": "makalight-v0.1.4",
-  "githubRelease": "https://github.com/n0social/maka-streaming-software/releases/tag/makalight-v0.1.4",
-  "legacyElectron": {
-    "version": "2.8.3",
-    "artifact": "Maka-Setup-2.8.3.exe",
-    "downloadPath": "/downloads/Maka-Setup-2.8.3.exe",
-    "githubDownload": "https://github.com/n0social/maka-streaming-software/releases/download/v2.8.3/Maka-Setup-2.8.3.exe",
-    "releaseTag": "v2.8.3",
-    "githubRelease": "https://github.com/n0social/maka-streaming-software/releases/tag/v2.8.3"
+  "sizeBytes": 105016223,
+  "releaseTag": "v2.8.3",
+  "githubRelease": "https://github.com/n0social/maka-studio-streaming-software/releases/tag/v2.8.3",
+  "makaLight": {
+    "version": "0.1.7",
+    "productName": "MakaLight",
+    "artifact": "MakaLight-amd64-installer.exe",
+    "githubDownload": "https://github.com/n0social/maka-studio-streaming-software/releases/download/makalight-v0.1.7/MakaLight-amd64-installer.exe",
+    "releaseTag": "makalight-v0.1.7",
+    "githubRelease": "https://github.com/n0social/maka-studio-streaming-software/releases/tag/makalight-v0.1.7"
   }
 }
